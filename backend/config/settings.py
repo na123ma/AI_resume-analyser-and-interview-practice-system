@@ -11,7 +11,7 @@ if not DEBUG and (len(SECRET_KEY) < 40 or SECRET_KEY.startswith('development-'))
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    ".onrender.com",
+    "ai-resume-analyser-and-interview-bejm.onrender.com",
 ]
 INSTALLED_APPS = ['api']
 MIDDLEWARE = [
