@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
-DEBUG = os.environ.get("DEBUG", "True") == "True"
+DEBUG = os.environ.get("DEBUG", "False") == "True"
 SECRET_KEY = os.environ.get("SECRET_KEY", "development-key")
 if not DEBUG and (len(SECRET_KEY) < 40 or SECRET_KEY.startswith('development-')):
     raise RuntimeError('Set a random DJANGO_SECRET_KEY of at least 40 characters.')
