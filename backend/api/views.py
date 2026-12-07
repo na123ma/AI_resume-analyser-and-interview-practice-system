@@ -15,7 +15,8 @@ def health(request):
 
 @api()
 def catalog(request):
-    return {'technologies': bank.TECHNOLOGIES, 'languages': list(judge.DEFAULT_IDS),
+    return {'technologies': bank.TECHNOLOGIES, 'assessment_skill_groups': bank.ASSESSMENT_SKILL_GROUPS,
+            'languages': list(judge.DEFAULT_IDS),
             'difficulties': ['easy', 'medium', 'hard'], 'ai': ai.status(),
             'runner_configured': judge.configured()}
 
@@ -30,7 +31,9 @@ def reports(request):
     text, pages = resume.read_pdf(upload)
     technology = request.POST.get('technology', '')
     if technology and technology not in bank.TECHNOLOGIES: raise APIError('Choose a supported technology.')
-    report = resume.analyze(text, pages, technology, request.POST.get('use_ai') == 'true')
+    job_description = request.POST.get('job_description', '').strip()
+    if len(job_description) > 12000: raise APIError('Keep the job description under 12,000 characters.')
+    report = resume.analyze(text, pages, technology, request.POST.get('use_ai') == 'true', job_description)
     doc = {'_id': uid(), 'user_id': request.user_doc['_id'], 'filename': upload.name[:180],
            'created_at': now(), 'score': report['score'], 'report': report}
     db.reports.insert_one(doc)
@@ -132,7 +135,7 @@ def exam_submit(request, resource_id):
 @api()
 def leaderboard(request):
     technology = request.GET.get('technology', 'Python')
-    if technology not in bank.TECHNOLOGIES: raise APIError('Unknown technology.')
+    if technology not in bank.ASSESSMENT_SKILLS: raise APIError('Unknown assessment skill.')
     pipeline = [
         {'$match': {'technology': technology, 'mode': 'ranked', 'status': 'completed', 'integrity': 'clear', 'bank_version': bank.BANK_VERSION}},
         {'$sort': {'score': -1, 'elapsed_seconds': 1, 'submitted_at': 1}},
@@ -153,7 +156,12 @@ def leaderboard(request):
 @api(('POST',), limit=4)
 def interview_start(request):
     rate_limit('interview-daily:' + request.user_doc['_id'], 30, 86400)
-    doc = interviews.create_interview(request.user_doc['_id'], StartInterview.model_validate(request.data))
+    upload = request.FILES.get('resume')
+    if not upload:
+        raise APIError('Resume upload is required to start an interview.')
+    resume_text, _ = resume.read_pdf(upload)
+    form = StartInterview.model_validate(request.POST.dict())
+    doc = interviews.create_interview(request.user_doc['_id'], form, resume_text)
     return {k: v for k, v in doc.items() if k not in ['user_id', 'questions']}
 
 
@@ -163,13 +171,17 @@ def interview_detail(request, resource_id):
     if doc['status'] == 'evaluating' and (now() - doc['locked_at']).total_seconds() > 180:
         database().interviews.update_one({'_id': doc['_id'], 'status': 'evaluating'}, {'$set': {'status': 'active'}})
         doc['status'] = 'active'
-    return {k: v for k, v in doc.items() if k not in ['user_id', 'questions']}
+    result = {k: v for k, v in doc.items() if k not in ['user_id', 'questions']}
+    result['question_count'] = len(doc.get('questions', []))
+    return result
 
 
 @api(('POST',), limit=10)
 def interview_answer(request, resource_id):
     doc = interviews.answer_interview(owned('interviews', resource_id, request), InterviewAnswer.model_validate(request.data))
-    return {k: v for k, v in doc.items() if k not in ['user_id', 'questions']}
+    result = {k: v for k, v in doc.items() if k not in ['user_id', 'questions']}
+    result['question_count'] = len(doc.get('questions', []))
+    return result
 
 
 @api(('POST',), limit=3)

@@ -14,6 +14,10 @@ SKILLS = {
  'Java': ['java', 'spring', 'junit', 'maven', 'sql', 'rest', 'git'],
 }
 EXTRA = ['mongodb', 'docker', 'aws', 'azure', 'linux', 'bootstrap', 'tailwind', 'flutter', 'dart', 'machine learning', 'power bi']
+SKILL_ALIASES = {
+    'javascript': ['js'], 'node.js': ['nodejs', 'node js'],
+    'postgresql': ['postgres'], 'kubernetes': ['k8s'],
+}
 SECTION_PATTERNS = {
  'summary': r'^(?:professional\s+)?(?:summary|profile|objective|career objective)\s*:?$',
  'skills': r'^(?:technical\s+|core\s+)?(?:skills|technologies|technical expertise)\s*:?$',
@@ -22,6 +26,22 @@ SECTION_PATTERNS = {
  'projects': r'^(?:(?:academic|personal|technical)\s+)?projects?\s*:?$',
 }
 ACTIONS = r'\b(built|developed|implemented|designed|improved|reduced|increased|created|automated|tested|deployed|integrated|optimized|led|delivered|managed)\b'
+JOB_DESCRIPTION_STOP_WORDS = {
+    'a', 'about', 'an', 'and', 'are', 'as', 'at', 'be', 'but', 'by', 'can', 'candidate',
+    'company', 'could', 'do', 'each', 'excellent', 'for', 'from', 'get', 'good', 'have',
+    'if', 'in', 'including', 'into', 'is', 'it', 'its', 'job', 'looking', 'must', 'of',
+    'on', 'or', 'our', 'position', 'preferred', 'provide', 'required', 'requirements',
+    'responsibilities', 'responsible', 'role', 'should', 'skills', 'strong', 'such', 'team',
+    'teams', 'that', 'the', 'their', 'this', 'those', 'to', 'us', 'we', 'well', 'will',
+    'with', 'work', 'working', 'would', 'you', 'your', 'years', 'year', 'experience',
+    'experienced', 'developer', 'engineer', 'ability', 'knowledge', 'proficiency',
+    'familiarity', 'help', 'join', 'various', 'within',
+}
+
+
+def _term_matches(term, text):
+    aliases = [term, *SKILL_ALIASES.get(term, [])]
+    return any(re.search(r'(?<!\w)' + r'\s+'.join(map(re.escape, alias.split())) + r'(?!\w)', text) for alias in aliases)
 
 
 def read_pdf(upload):
@@ -52,7 +72,7 @@ def read_pdf(upload):
     return text, len(reader.pages)
 
 
-def analyze(text, pages, technology='', use_ai=False):
+def analyze(text, pages, technology='', use_ai=False, job_description=''):
     lines = [x.strip() for x in text.splitlines() if x.strip()]
     words = re.findall(r'\b[\w+#.]+\b', text)
     low = text.lower()
@@ -95,12 +115,30 @@ def analyze(text, pages, technology='', use_ai=False):
         score = round(100 * sum(c['weight'] for c in group if c['passed']) / sum(c['weight'] for c in group))
         categories.append({'name': name, 'score': score, 'weight': weight})
     total = round(sum(c['score'] * c['weight'] / 100 for c in categories))
+    job_match = None
+    if job_description.strip():
+        description = job_description.lower()
+        skill_terms = [term for term in known if _term_matches(term, description)]
+        job_terms = skill_terms if len(skill_terms) >= 2 else list(dict.fromkeys(
+            term for term in re.findall(r'(?<!\w)[\w+#.]+(?!\w)', description)
+            if len(term) > 2 and term not in JOB_DESCRIPTION_STOP_WORDS
+        ))
+        matched = [term for term in job_terms if _term_matches(term, low)]
+        job_missing = [term for term in job_terms if not _term_matches(term, low)]
+        score = round(100 * len(matched) / len(job_terms)) if job_terms else 0
+        level = 'Strong' if score >= 75 else 'Medium' if score >= 40 else 'Weak'
+        job_match = {'score': score, 'level': level, 'matched': matched, 'missing': job_missing, 'total': len(job_terms),
+                     'categories': [{'name': 'Job-description keywords', 'score': score, 'weight': 100}]}
     report = {'score': total, 'categories': categories, 'checks': checks, 'skills': found,
               'suggested_keywords': missing, 'technology': chosen, 'word_count': len(words), 'page_count': pages,
-              'notice': 'Estimated resume-readiness score, not a score from an employer ATS. No job description is used. Visual columns, tables, reading order and every ATS parser cannot be verified by this text-based check.',
+              'job_match': job_match,
+              'notice': 'Estimated resume-readiness score, not a score from an employer ATS. Visual columns, tables, reading order and every ATS parser cannot be verified by this text-based check.',
               'ai': None, 'source': 'Rule-based checks', 'ai_notice': ''}
     if use_ai:
-        result, source = generate('resume', 'Review this resume for an early-career applicant. Give precise actionable recommendations based only on the supplied resume. Do not invent facts or guarantee an ATS result. Do not assign another score.', {'resume': text[:16000], 'target_technology': chosen, 'checks': checks}, ResumeAdvice)
+        prompt = 'Review this resume for an early-career applicant. Give precise actionable recommendations based only on the supplied resume. Do not invent facts or guarantee an ATS result. Do not assign another score.'
+        if job_description.strip():
+            prompt = 'Review this resume against the supplied job description. Give precise actionable recommendations based only on the supplied information. Do not invent facts or guarantee an ATS result. Do not assign another score.'
+        result, source = generate('resume', prompt, {'resume': text[:16000], 'job_description': job_description[:12000], 'target_technology': chosen, 'checks': checks}, ResumeAdvice)
         report['ai'] = result.model_dump() if result else None
         report['source'] = source if result else 'Rule-based checks'
         report['ai_notice'] = '' if result else source

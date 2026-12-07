@@ -1,11 +1,82 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Trophy, Medal } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Medal, Trophy } from 'lucide-react';
 import { api } from '../api';
-import { Heading, Select, Checkbox, Alert, Loading, Empty, Badge, technologies, clock } from '../components/UI';
-export default function Leaderboard({ user, setUser }) {
- const [technology, setTech] = useState('Python'), [data, setData] = useState(null), [error, setError] = useState(''), [saving, setSaving] = useState(false);
- useEffect(() => { setData(null); setError(''); api('/leaderboard?technology=' + encodeURIComponent(technology)).then(setData).catch(e => setError(e.message)); }, [technology, user.leaderboard_opt_in]);
- async function optIn(value) { setSaving(true); try { const d = await api('/auth/me', { method: 'PATCH', body: { leaderboard_opt_in: value } }); setUser(d.user); } catch (e) { setError(e.message); } finally { setSaving(false); } }
- return <><Heading eyebrow="GROW TOGETHER" title="A little friendly competition." action={<Link className="button primary" to="/assessments">Take a ranked test</Link>}>Your best ranked result, alongside others practising the same technology.</Heading><Alert>{error}</Alert><div className="leaderboard-controls"><Select label="Technology" options={technologies} value={technology} onChange={e => setTech(e.target.value)} /><Checkbox checked={user.leaderboard_opt_in} disabled={saving} onChange={e => optIn(e.target.checked)}>Show my name and ranked score on the leaderboard</Checkbox></div><section className="card leaderboard-card"><div className="card-heading"><div className="inline"><Trophy className="blue" /><h2>{technology} leaderboard</h2></div><Badge>Best score per person</Badge></div>{!data && !error ? <Loading /> : !data?.items.length ? <Empty><Trophy size={36} /><h3>Be among the first.</h3><p>No eligible shared scores for {technology} yet. Complete a ranked test and enable leaderboard visibility.</p></Empty> : <div className="table-scroll"><table><thead><tr><th>Rank</th><th>Participant</th><th>Score</th><th>Time</th></tr></thead><tbody>{data.items.map(x => <tr className={x.is_you ? 'you' : ''} key={x.rank}><td><span className={`rank rank-${x.rank}`}>{x.rank <= 3 ? <Medal size={20} /> : '#'} {x.rank}</span></td><td><strong>{x.name}</strong> {x.is_you && <Badge>You</Badge>}</td><td><strong>{x.score}%</strong></td><td>{clock(x.elapsed_seconds)}</td></tr>)}</tbody></table></div>}<p className="form-note">{data?.notice}</p></section><section className="card compact-card"><h3>How ranking works</h3><p className="muted">The ranked challenge uses a shared, versioned question bank. Your best eligible score counts; faster completion breaks ties. AI-generated practice tests and attempts marked for monitoring review do not enter this board.</p><p className="small muted">This community board is for learning. It is not a verified hiring assessment, and the questions can become familiar with practice.</p></section></>;
+import { Alert, Badge, Button, Checkbox, Empty, Heading, Loading, Select, clock, technologies } from '../components/UI';
+
+export default function Leaderboard({ user, setUser, catalog }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const skillOptions = Object.values(catalog?.assessment_skill_groups || {}).flat();
+  const requestedSkill = searchParams.get('technology');
+  const [skill, setSkill] = useState(requestedSkill || 'Python');
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (requestedSkill && (skillOptions.length === 0 || skillOptions.includes(requestedSkill))) setSkill(requestedSkill);
+  }, [catalog, requestedSkill]);
+
+  useEffect(() => {
+    setData(null);
+    setError('');
+    api('/leaderboard?technology=' + encodeURIComponent(skill)).then(setData).catch(e => setError(e.message));
+  }, [skill, user.leaderboard_opt_in]);
+
+  async function optIn(value) {
+    setSaving(true);
+    try {
+      const result = await api('/auth/me', { method: 'PATCH', body: { leaderboard_opt_in: value } });
+      setUser(result.user);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const options = skillOptions.length ? skillOptions : technologies;
+
+  return <>
+    <Heading eyebrow="GROW THROUGH PRACTICE" title="Skill assessment rankings." action={<Link className="button primary" to="/assessments">Choose a skill</Link>}>
+      Compare eligible scores for the same skill. Your result also shows your personal rank after each assessment.
+    </Heading>
+    <Alert>{error}</Alert>
+    <div className="leaderboard-controls">
+      <Select label="Assessment skill" options={options} value={options.includes(skill) ? skill : options[0]} onChange={event => {
+        setSkill(event.target.value);
+        setSearchParams({ technology: event.target.value });
+      }} />
+      <Checkbox checked={user.leaderboard_opt_in} disabled={saving} onChange={event => optIn(event.target.checked)}>
+        Show my name and score on the public leaderboard
+      </Checkbox>
+    </div>
+    <section className="card leaderboard-card">
+      <div className="card-heading">
+        <div className="inline"><Trophy className="blue" /><h2>{skill} ranking</h2></div>
+        <Badge>Best score per person</Badge>
+      </div>
+      {!data && !error ? <Loading /> : !data?.items.length ? <Empty>
+        <Trophy size={36} />
+        <h3>No scores yet</h3>
+        <p>Complete the {skill} assessment to establish the first eligible ranking.</p>
+      </Empty> : <div className="table-scroll">
+        <table>
+          <thead><tr><th>Rank</th><th>Participant</th><th>Score</th><th>Time</th></tr></thead>
+          <tbody>{data.items.map(row => <tr className={row.is_you ? 'you' : ''} key={row.rank}>
+            <td><span className={`rank rank-${row.rank}`}>{row.rank <= 3 ? <Medal size={20} /> : '#'} {row.rank}</span></td>
+            <td><strong>{row.name}</strong> {row.is_you && <Badge>You</Badge>}</td>
+            <td><strong>{row.score}%</strong></td>
+            <td>{clock(row.elapsed_seconds)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>}
+      <p className="form-note">{data?.notice}</p>
+    </section>
+    <section className="card compact-card">
+      <h3>Ranking rules</h3>
+      <p className="muted">Each skill uses a shared versioned set of 30 questions. Best eligible score ranks first; faster completion breaks ties. Attempts that end during a monitoring check are excluded.</p>
+      <p className="small muted">Public names appear only when leaderboard visibility is enabled in your account.</p>
+    </section>
+  </>;
 }

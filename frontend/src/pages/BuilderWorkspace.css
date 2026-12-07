@@ -1,0 +1,628 @@
+.builder-workspace-toolbar {
+    align-items: flex-end
+}
+
+.builder-template-section {
+    margin: 0 0 28px;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--border)
+}
+
+.builder-section-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px
+}
+
+.builder-section-title h2 {
+    margin-bottom: 0;
+    font-size: 1.2rem
+}
+
+.builder-section-title .eyebrow {
+    margin-bottom: 8px
+}
+
+.builder-template-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px
+}
+
+.builder-template {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: #263d51;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s ease, background .16s ease, transform .16s ease
+}
+
+.builder-template:hover {
+    transform: translateY(-2px);
+    border-color: #5d8775
+}
+
+.builder-template.selected {
+    border-color: #376954;
+    background: #f2f7f3;
+    box-shadow: inset 0 0 0 1px #376954
+}
+
+.builder-template>svg {
+    flex: none;
+    color: #376954
+}
+
+.builder-template-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0
+}
+
+.builder-template-copy strong {
+    font-size: .84rem
+}
+
+.builder-template-copy small {
+    color: #718078;
+    font-size: .7rem;
+    line-height: 1.3
+}
+
+.builder-template-page {
+    --template-accent: #334155;
+    display: flex;
+    width: 34px;
+    height: 46px;
+    flex: none;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 7px 5px;
+    border: 1px solid #dfe5e1;
+    background: linear-gradient(#fff, #f8faf8);
+    box-shadow: 0 2px 5px #1d31201a
+}
+
+.builder-template-page .template-mark {
+    width: 72%;
+    height: 4px;
+    background: var(--template-accent)
+}
+
+.builder-template-page .template-line {
+    height: 2px;
+    background: #d3d9d5
+}
+
+.builder-template-page .template-line:nth-child(3) {
+    width: 72%
+}
+
+.builder-template-page .template-line:nth-child(4) {
+    width: 88%
+}
+
+.builder-template-page .template-line:nth-child(5) {
+    margin-top: 3px;
+    width: 62%;
+    background: var(--template-accent);
+    opacity: .7
+}
+
+.builder-template-page.classic {
+    --template-accent: #34495e;
+    border-top: 3px solid var(--template-accent)
+}
+
+.builder-template-page.modern {
+    --template-accent: #246b68;
+    border-left: 3px solid var(--template-accent)
+}
+
+.builder-template-page.compact {
+    --template-accent: #59645b;
+    gap: 3px
+}
+
+.builder-template-page.executive {
+    --template-accent: #343b39;
+    align-items: center
+}
+
+.builder-template-page.academic {
+    --template-accent: #7b3b48;
+    border-top: 1px solid var(--template-accent);
+    border-bottom: 1px solid var(--template-accent)
+}
+
+.builder-template-page.technical {
+    --template-accent: #14726c;
+    border-left: 1px solid var(--template-accent);
+    border-right: 1px solid var(--template-accent)
+}
+
+.builder-template-page.minimalist {
+    --template-accent: #51545a;
+    border: 0;
+    box-shadow: none
+}
+
+.builder-template-page.bold {
+    --template-accent: #347047;
+    border: 2px solid var(--template-accent)
+}
+
+.builder-template-page.elegant {
+    --template-accent: #77516b;
+    border-radius: 6px
+}
+
+.builder-template-page.entry-level {
+    --template-accent: #b36d3b;
+    background: linear-gradient(90deg, #fff 0 18%, #f8f2ed 18% 100%)
+}
+
+.builder-workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(330px, .82fr);
+    gap: 22px;
+    align-items: start
+}
+
+.builder-workspace-form {
+    min-width: 0
+}
+
+.builder-identity h2,
+.builder-order-card h2 {
+    margin-bottom: 18px
+}
+
+.builder-order-card {
+    padding: 24px
+}
+
+.builder-order-card>.muted {
+    margin: 12px 0 16px
+}
+
+.builder-order-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.builder-order-list li {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 7px;
+    border-bottom: 1px solid #e8ece8
+}
+
+.builder-order-number {
+    color: #648373;
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums
+}
+
+.builder-order-list li>strong {
+    flex: 1;
+    font-size: .88rem;
+    font-weight: 600
+}
+
+.builder-order-actions {
+    display: flex;
+    gap: 2px
+}
+
+.builder-order-actions .icon-button {
+    width: 32px;
+    height: 32px
+}
+
+.builder-order-actions .icon-button:disabled {
+    opacity: .35;
+    cursor: not-allowed
+}
+
+.builder-add-section {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 18px
+}
+
+.builder-add-section .field {
+    flex: 1;
+    margin: 0
+}
+
+.builder-content-section {
+    padding: 24px
+}
+
+.builder-content-section .builder-section-title {
+    margin-bottom: 16px
+}
+
+.builder-remove-section {
+    flex: none;
+    width: 36px;
+    height: 36px
+}
+
+.builder-entry {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e8ece8
+}
+
+.builder-entry-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #51665a;
+    font-size: .86rem
+}
+
+.builder-section-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px
+}
+
+.builder-section-action .muted {
+    margin: 0
+}
+
+.builder-empty {
+    padding: 14px;
+    border: 1px dashed #cbd6ce;
+    color: #758078;
+    font-size: .88rem
+}
+
+.builder-field-note,
+.builder-preview-note {
+    color: #728078;
+    font-size: .78rem;
+    line-height: 1.55
+}
+
+.builder-preview-column {
+    position: sticky;
+    top: 20px;
+    min-width: 0
+}
+
+.builder-preview-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 12px;
+    color: #718078;
+    font-size: .68rem;
+    letter-spacing: 1px
+}
+
+.builder-resume-paper {
+    --resume-accent: #34495e;
+    min-height: 600px;
+    overflow-wrap: anywhere;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #dce3dd;
+    box-shadow: 0 8px 26px #1c302015;
+    color: #29332e
+}
+
+.builder-resume-paper header {
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--resume-accent)
+}
+
+.builder-resume-paper header h1 {
+    margin: 0 0 7px;
+    color: var(--resume-accent);
+    font-size: 1.55rem;
+    letter-spacing: 0
+}
+
+.builder-resume-paper header p,
+.builder-resume-paper p,
+.builder-resume-paper li {
+    font-size: .76rem;
+    line-height: 1.55;
+    white-space: pre-line
+}
+
+.builder-resume-paper header>p {
+    margin: 2px 0;
+    color: #66736b
+}
+
+.builder-resume-paper header .resume-role {
+    margin: 0 0 6px;
+    color: var(--resume-accent);
+    font-size: .9rem;
+    font-weight: 600
+}
+
+.builder-resume-paper .resume-contact {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    row-gap: 3px;
+    margin-top: 5px;
+    color: #66736b
+}
+
+.builder-resume-paper .resume-contact span {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: .72rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere
+}
+
+.builder-resume-paper .resume-contact svg {
+    flex: none;
+    margin-top: 1px;
+    color: var(--resume-accent)
+}
+
+.builder-resume-paper section {
+    margin-top: 17px
+}
+
+.builder-resume-paper section h2 {
+    margin: 0 0 7px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #dce3dd;
+    color: var(--resume-accent);
+    font-size: .76rem;
+    text-transform: uppercase
+}
+
+.builder-resume-paper section h3 {
+    margin: 10px 0 2px;
+    font-size: .78rem
+}
+
+.builder-resume-paper section p {
+    margin: 3px 0;
+    color: #5d6961
+}
+
+.builder-resume-paper ul {
+    margin: 5px 0;
+    padding-left: 17px
+}
+
+.builder-resume-paper.classic {
+    --resume-accent: #34495e;
+    font-family: Arial, sans-serif
+}
+
+.builder-resume-paper.classic section h2 {
+    border-bottom: 1px solid var(--resume-accent)
+}
+
+.builder-resume-paper.modern {
+    --resume-accent: #246b68;
+    font-family: 'Trebuchet MS', sans-serif
+}
+
+.builder-resume-paper.modern header {
+    padding-left: 12px;
+    border-bottom: 0;
+    border-left: 5px solid var(--resume-accent)
+}
+
+.builder-resume-paper.modern section h2 {
+    padding-left: 8px;
+    border-bottom: 0;
+    border-left: 3px solid var(--resume-accent)
+}
+
+.builder-resume-paper.compact {
+    --resume-accent: #59645b;
+    padding: 24px;
+    font-size: .94em
+}
+
+.builder-resume-paper.compact header {
+    padding-bottom: 7px;
+    border-bottom-width: 1px
+}
+
+.builder-resume-paper.compact section {
+    margin-top: 11px
+}
+
+.builder-resume-paper.compact section h2 {
+    padding-bottom: 2px;
+    border-bottom: 0;
+    font-size: .7rem
+}
+
+.builder-resume-paper.executive {
+    --resume-accent: #343b39;
+    font-family: Georgia, serif;
+    padding: 38px
+}
+
+.builder-resume-paper.executive header {
+    text-align: center;
+    border-bottom: 3px double var(--resume-accent)
+}
+
+.builder-resume-paper.executive section h2 {
+    padding: 5px;
+    border: 1px solid var(--resume-accent);
+    text-align: center
+}
+
+.builder-resume-paper.academic {
+    --resume-accent: #7b3b48;
+    font-family: Georgia, serif
+}
+
+.builder-resume-paper.academic section h2 {
+    border-top: 1px solid var(--resume-accent);
+    border-bottom: 1px solid var(--resume-accent);
+    padding: 5px 0
+}
+
+.builder-resume-paper.technical {
+    --resume-accent: #14726c;
+    font-family: 'Courier New', monospace
+}
+
+.builder-resume-paper.technical header {
+    padding-left: 10px;
+    border-bottom: 0;
+    border-left: 4px solid var(--resume-accent)
+}
+
+.builder-resume-paper.technical section h2 {
+    padding: 4px 6px;
+    border: 0;
+    background: #eaf3f2
+}
+
+.builder-resume-paper.minimalist {
+    --resume-accent: #51545a;
+    padding: 34px;
+    font-family: 'Trebuchet MS', sans-serif
+}
+
+.builder-resume-paper.minimalist header {
+    border-bottom: 0
+}
+
+.builder-resume-paper.minimalist section {
+    margin-top: 23px
+}
+
+.builder-resume-paper.minimalist section h2 {
+    border-bottom: 0;
+    font-size: .7rem;
+    letter-spacing: 1px
+}
+
+.builder-resume-paper.bold {
+    --resume-accent: #347047;
+    border-top: 7px solid var(--resume-accent)
+}
+
+.builder-resume-paper.bold section h2 {
+    font-weight: 800;
+    padding: 5px 8px;
+    border-bottom: 0;
+    border-left: 4px solid var(--resume-accent);
+    background: #edf4ee
+}
+
+.builder-resume-paper.elegant {
+    --resume-accent: #77516b;
+    font-family: Georgia, serif;
+    padding: 36px
+}
+
+.builder-resume-paper.elegant header {
+    text-align: center;
+    border-bottom: 1px solid var(--resume-accent)
+}
+
+.builder-resume-paper.elegant section h2 {
+    padding-top: 5px;
+    border-top: 1px solid var(--resume-accent);
+    border-bottom: 0
+}
+
+.builder-resume-paper.entry-level {
+    --resume-accent: #b36d3b;
+    font-family: 'Trebuchet MS', sans-serif
+}
+
+.builder-resume-paper.entry-level section h2 {
+    padding-bottom: 6px;
+    border-bottom: 2px dotted var(--resume-accent)
+}
+
+.builder-preview-note {
+    margin-top: 12px
+}
+
+@media(max-width:1100px) {
+    .builder-template-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+    .builder-workspace-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(290px, .78fr)
+    }
+}
+
+@media(max-width:780px) {
+    .builder-workspace-grid {
+        grid-template-columns: 1fr
+    }
+    .builder-preview-column {
+        position: static
+    }
+    .builder-template-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+    .builder-workspace-toolbar {
+        align-items: stretch;
+        flex-direction: column
+    }
+    .builder-workspace-toolbar>.field {
+        max-width: none
+    }
+    .builder-workspace-toolbar .actions {
+        justify-content: flex-end;
+        flex-wrap: wrap
+    }
+}
+
+@media(max-width:520px) {
+    .builder-template-grid {
+        grid-template-columns: 1fr
+    }
+    .builder-add-section,
+    .builder-section-action {
+        align-items: stretch;
+        flex-direction: column
+    }
+    .builder-add-section .button {
+        width: 100%
+    }
+    .builder-template {
+        padding: 10px
+    }
+    .builder-resume-paper {
+        padding: 22px
+    }
+}

@@ -1,31 +1,14 @@
 from ..db import database, now, uid
-from ..schemas import CodeSet
 from ..security import APIError
 from . import judge
-from .ai import generate
 from .code_bank import get_problems
 
 
 def create(user_id, form):
-    qs = get_problems(form.language, form.difficulty)
-    source, notice, status, checks = 'Curated coding bank', '', 'ready', []
-    if form.use_ai and judge.configured():
-        generated, label = generate('coding', 'Create exactly 3 distinct programming problems for the selected language and difficulty. Programs read stdin and write stdout. Clearly specify input/output and constraints. For each problem provide a starter, a complete correct reference_solution in the requested language (Java class Main), and exactly 5 deterministic input/output tests including edge cases. The first test is a public example; the other 4 are hidden. No randomness, interactive input, external packages, files or network. Avoid ambiguous output ordering.',
-            {'language': form.language, 'difficulty': form.difficulty}, CodeSet)
-        if generated:
-            try:
-                proposed = [{'id': uid(), **q.model_dump()} for q in generated.questions]
-                for q in proposed:
-                    checks.append({'question_id': q['id'], 'tokens': judge.submit(q['reference_solution'], form.language, q['tests'])})
-                qs, source, status = proposed, label, 'validating'
-            except APIError:
-                notice = 'Generated problem validation could not start. A curated problem set is available.'
-                checks = []
-        else: notice = label
-    elif form.use_ai:
-        notice = 'AI-generated coding problems require a configured runner to check reference solutions. This is a curated set.'
-    doc = {'_id': uid(), 'user_id': user_id, 'language': form.language, 'difficulty': form.difficulty,
-           'questions': qs, 'source': source, 'notice': notice, 'status': status, 'validation': checks,
+    skill = form.skill or form.language
+    qs = get_problems(form.language)
+    doc = {'_id': uid(), 'user_id': user_id, 'language': form.language, 'skill': skill, 'difficulty': 'progression',
+           'questions': qs, 'source': 'Curated challenge bank', 'notice': '', 'status': 'ready', 'validation': [],
            'best_scores': {}, 'created_at': now()}
     database().coding.insert_one(doc)
     return doc
@@ -45,7 +28,7 @@ def refresh(doc):
     if pending and good: return doc
     update = {'status': 'ready', 'validation': []}
     if not good:
-        update.update({'questions': get_problems(doc['language'], doc['difficulty']), 'source': 'Curated coding bank',
+        update.update({'questions': get_problems(doc['language']), 'source': 'Curated coding bank',
                        'notice': 'The generated reference solutions did not pass validation. A curated set replaced them.'})
     else:
         # Reference solutions are never exposed to the browser or retained after validation.
@@ -59,7 +42,8 @@ def expose(doc):
     data['runner_configured'] = judge.configured()
     data['questions'] = [] if doc['status'] == 'validating' else [{
         **{k: q[k] for k in ['id', 'title', 'description', 'constraints', 'starter']},
-        'example': q['tests'][0], 'hidden_test_count': len(q['tests']) - 1,
+        'difficulty': q.get('difficulty', 'medium'),
+        'example': q['tests'][0], 'test_count': len(q['tests']), 'hidden_test_count': len(q['tests']) - 1,
     } for q in doc['questions']]
     return data
 

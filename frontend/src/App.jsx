@@ -1,16 +1,16 @@
-import { Component, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { api } from './api';
 import Layout from './components/Layout';
 import { Alert, Loading, Button } from './components/UI';
 import Auth from './pages/Auth';
 import Analyzer from './pages/Analyzer';
-import Builder from './pages/Builder';
+import Builder from './pages/BuilderWorkspace';
 import Interview from './pages/Interview';
 import Assessments from './pages/Assessments';
-import Coding from './pages/Coding';
 import Leaderboard from './pages/Leaderboard';
 import Progress from './pages/Progress';
+const Coding = lazy(() => import('./pages/CodingLab'));
 class ErrorBoundary extends Component {
  state = { error: false };
  static getDerivedStateFromError() { return { error: true }; }
@@ -29,8 +29,8 @@ function Workspace() {
  <Route path="/builder/:id?" element={<Builder user={user} />} />
  <Route path="/interview/:id?" element={<Interview catalog={catalog} />} />
  <Route path="/assessments/:id?" element={<Assessments catalog={catalog} />} />
- <Route path="/coding/:id?" element={<Coding catalog={catalog} />} />
- <Route path="/leaderboard" element={<Leaderboard user={user} setUser={setUser} />} />
+ <Route path="/coding/:id?" element={<Suspense fallback={<Loading />}><Coding catalog={catalog} /></Suspense>} />
+ <Route path="/leaderboard" element={<Leaderboard user={user} setUser={setUser} catalog={catalog} />} />
  <Route path="/progress" element={<Progress onDeleted={() => { setUser(null); navigate('/'); }} />} />
  <Route path="*" element={<Navigate to="/analyzer" replace />} />
  </Route></Routes></>;
